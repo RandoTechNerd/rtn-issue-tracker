@@ -111,9 +111,12 @@ app.whenReady().then(async () => {
              text: box.querySelector('.comment-list').innerText.slice(0, 400) };
   })()`);
   check('drawer thread has 3 comments', thread.comments === 3, thread.comments);
-  check('comment screenshots load (measure + bins card)', thread.images === 2, thread.images);
+  check('comment screenshot loads (real bins card)', thread.images === 1, thread.images);
   await js(`document.getElementById('details-${drawerId}').scrollIntoView({ block: 'start' }); document.querySelector('.table-container').scrollTop -= 120;`);
   await shot('03-drawer-thread');
+  // README shot: the real comment thread (bins card photo), before the test adds its own comment.
+  await js(`(() => { const c = document.querySelector('#details-${drawerId} .comments'); const t = document.querySelector('.table-container'); t.scrollTop += c.getBoundingClientRect().top - t.getBoundingClientRect().top - 110; })()`);
+  await shot('03b-thread-comments');
 
   // --- post a comment with three pasted screenshots ---------------------------
   const posted = await js(`(async () => {
