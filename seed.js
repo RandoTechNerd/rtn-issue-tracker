@@ -128,6 +128,26 @@ window.TrackerSeed = (() => {
     return jpeg(c);
   }
 
+  // Real photos from the shop, bundled in img/. Read as data URLs so they go through the same
+  // write path as a pasted screenshot.
+  async function photo(path) {
+    try {
+      const res = await fetch(path);
+      if (res.ok) {
+        const blob = await res.blob();
+        return await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.readAsDataURL(blob);
+        });
+      }
+    } catch { /* opened from disk */ }
+    const [c, g] = canvas(800, 500);
+    g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 800, 500);
+    g.fillStyle = '#a39e99'; g.font = '24px "Share Tech Mono", monospace'; g.fillText(path, 40, 260);
+    return jpeg(c);
+  }
+
   const pad = (n) => String(n).padStart(2, '0');
   const ago = (days, hour, min) => {
     const d = new Date();
@@ -197,6 +217,26 @@ window.TrackerSeed = (() => {
         image: wifiGraph,
         state: { status: 'Submitted', comments: [] },
       },
+      {
+        when: ago(2, 9, 40), initials: 'RTN', department: 'Garage', issueType: 'General Feedback/Complaint', priority: 'High',
+        description: 'The rear window defroster tab came loose in the Tardis. The connector is hanging off the glass, so the ' +
+          'rear defroster is dead, and of course it started raining.',
+        steps: '', appModule: '', references: [{ value: 'Rear defroster tab', kind: 'Part' }, { value: 'The Tardis (2009 Yaris)', kind: 'Part' }],
+        image: 'img/defroster-tab.jpg',
+        state: { status: 'In Progress', ticket: 'Permatex tab repair kit', watch: ['RTN'], comments: [
+          { by: 'RTN', days: 2, hour: 13, text: 'Sanded the pad on the glass and glued the tab back on with the Permatex kit. It slipped once, so I moved it over a little bit. Waiting on the 24 h cure before plugging it back in.', images: [] },
+        ] },
+      },
+      {
+        when: ago(1, 20, 30), initials: 'RTN', department: 'Print Farm', issueType: 'Workflow/Usability', priority: 'Medium',
+        description: 'Printed the test corner for the IKEA KUGGIS box. The corner comes out almost square, but the box has a ' +
+          'rounded inside corner, so the bins will not seat all the way. The corner needs more radius for KUGGIS.',
+        steps: '1.) brepcode.com/bins, KUGGIS preset\n2.) Print the test corner on the A1 mini\n3.) Drop it in the box: it rocks on the rounded corner',
+        appModule: 'BREPcode - brepcode.com/bins', references: [{ value: 'IKEA KUGGIS', kind: 'Part' }, { value: 'Bins test corner', kind: 'Model' }, { value: 'A1 mini', kind: 'Printer' }],
+        image: 'img/kuggis-corner.jpg',
+        state: { status: 'Submitted', comments: [] },
+        linkToFirst: true,
+      },
     ];
 
     let firstId = null;
@@ -209,7 +249,8 @@ window.TrackerSeed = (() => {
         issueType: item.issueType, priority: item.priority, description: item.description, steps: item.steps || '',
         appModule: item.appModule || '', stackTrace: item.stackTrace || '', references: item.references, status: 'Submitted',
       };
-      const img = item.image ? item.image() : placeholder(api.brand);
+      const img = typeof item.image === 'string' ? await photo(item.image)
+        : item.image ? item.image() : placeholder(api.brand);
       const { name } = await api.writeIssue(issueData, img, [], fileFor(item.when, item.initials, item.department));
       const stem = name.replace(/\.jpg$/i, '');
 
@@ -222,7 +263,8 @@ window.TrackerSeed = (() => {
         const cid = `c${at.getTime().toString(36)}${i}`;
         const files = [];
         for (let j = 0; j < cm.images.length; j += 1) {
-          const src = cm.images[j] === 'bins' ? binsImage : cm.images[j]();
+          const ref = cm.images[j];
+          const src = ref === 'bins' ? binsImage : typeof ref === 'string' ? await photo(ref) : ref();
           files.push(await api.writeAttachment(src, `${stem}_c-${cid}-${j + 1}.jpg`));
         }
         comments.push({ id: cid, by: cm.by, at: at.toISOString(), text: cm.text, images: files });

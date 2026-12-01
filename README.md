@@ -1,10 +1,15 @@
 # RandoTechNerd Studios Issue Tracker
 
+![RandoTechNerd Studios Issue Tracker](docs/social-card.jpg)
+
 A tiny, free issue tracker for a homelab, a maker shop, a household or a small business.
 Log what broke, paste a screenshot, mark it up, and track it to the fix. It's one static web page:
 **no server, no account, no build step, nothing uploaded anywhere.**
 
-![Logging an issue](docs/logger.jpg)
+A real one from the shop: the rear defroster tab came loose on the car, logged with a phone photo
+and tracked through the fix.
+
+![A real issue: the defroster tab, with its photo and comment thread](docs/real-issue.jpg)
 
 ## Features
 
@@ -20,7 +25,7 @@ Log what broke, paste a screenshot, mark it up, and track it to the fix. It's on
     Google Drive / OneDrive / Dropbox folder. Everyone who points at the same folder shares one tracker.
 - **Make it yours:** one file (`branding.js`) sets the name, colour, areas, tag kinds and dropdowns.
 
-![Dashboard](docs/dashboard.jpg)
+![Logging an issue](docs/logger.jpg)
 
 ![Comments with screenshots](docs/comments.jpg)
 
@@ -67,9 +72,26 @@ copy so people don't overwrite each other. Comment screenshots are plain `.jpg` 
 **The dashboard password is a speed bump, not security.** Anyone who can open the storage folder can
 read the issues. Use your folder's own sharing permissions for anything private.
 
+## Using it in a bigger organisation
+
+This is built for a household, a homelab, a maker shop or a small business. It deliberately has
+no server, no user accounts, no audit trail and no real access control (the dashboard password is
+a speed bump). For a larger company, or anywhere with formal IT, security or compliance rules,
+treat it as a starting point and check with your IT team first. Depending on their requirements,
+you may need to:
+
+- **wrap it as a desktop app** (for example with Electron or Tauri), so it runs as a locked-down
+  program your IT team can review and deploy instead of a web page;
+- or **host it internally** behind your company sign-in (SSO), on a server you control;
+- keep the shared folder on storage with proper permissions, backups and retention;
+- add real user accounts and an audit log if you need to know who changed what.
+
+The file format is simple and documented above, so a wrapped or hosted version can keep reading
+the same issue folder.
+
 ## Test
 
-`test/smoke.cjs` runs the page in a hidden Electron window and checks 26 things (theme, examples,
+`test/smoke.cjs` runs the page in a hidden Electron window and checks 28 things (theme, examples, real photos,
 logging, dashboard, comments with pasted images, merging, reloads, no outside requests):
 
 ```

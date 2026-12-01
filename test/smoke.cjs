@@ -96,7 +96,7 @@ app.whenReady().then(async () => {
     drawer: [...document.querySelectorAll('.row-main')].map(r => r.innerText).find(t => /MRS/.test(t) && /Resolved/i.test(t) || /brepcode/.test(t)) || '',
     resolvedLink: !![...document.querySelectorAll('input[data-field="ticket"]')].find(i => i.value === 'brepcode.com/bins'),
   })`);
-  check('seeded examples + new issue on dashboard', dash.rows === 6, dash.rows);
+  check('seeded examples + new issue on dashboard', dash.rows === 8, dash.rows);
   check('drawer issue resolved with brepcode.com/bins', dash.resolvedLink);
 
   // Open Mrs. RTN's drawer issue.
@@ -170,11 +170,40 @@ app.whenReady().then(async () => {
   })()`);
   check('simultaneous comment merges instead of overwriting', merged === 5, merged);
 
+  // The two real-photo examples: their pictures load at full size.
+  const photos = await js(`(async () => {
+    const out = {};
+    for (const [key, word] of [['defroster', 'defroster tab'], ['kuggis', 'KUGGIS box']]) {
+      const row = [...document.querySelectorAll('.row-main')].find(r => {
+        const det = document.getElementById('details-' + r.dataset.id);
+        return det && det.innerText.includes(word);
+      });
+      if (!row) { out[key] = 0; continue; }
+      document.querySelectorAll('.row-expanded.open').forEach(x => { if (x.id !== 'details-' + row.dataset.id) document.querySelector('.row-main[data-id="' + x.id.slice(8) + '"] td:nth-child(2)').click(); });
+      if (!document.getElementById('details-' + row.dataset.id).classList.contains('open')) row.querySelector('td:nth-child(2)').click();
+      await new Promise(r => setTimeout(r, 1500));
+      const img = document.querySelector('#details-' + CSS.escape(row.dataset.id) + ' .expanded-img-container img');
+      out[key] = img ? img.naturalWidth : 0;
+      out[key + 'Id'] = row.dataset.id;
+    }
+    return out;
+  })()`);
+  check('real defroster photo loads', photos.defroster === 1254, photos.defroster);
+  check('real KUGGIS corner photo loads', photos.kuggis === 479, photos.kuggis);
+  await js(`(() => {
+    document.querySelectorAll('.row-expanded.open').forEach(x => document.querySelector('.row-main[data-id="' + x.id.slice(8) + '"] td:nth-child(2)').click());
+    const row = document.querySelector('.row-main[data-id="${photos.defrosterId}"]');
+    row.querySelector('td:nth-child(2)').click();
+    document.querySelector('.table-container').scrollTop = row.offsetTop - 90;
+  })()`);
+  await wait(1800);
+  await shot('05-real-photo');
+
   // Reload keeps everything (IndexedDB) and does not re-seed.
   await win.reload();
   await wait(2500);
   const after = await js(`(async () => (await window.tracker.scan()).issues.length)()`);
-  check('data survives a reload, no duplicate seeding', after === 6, after);
+  check('data survives a reload, no duplicate seeding', after === 8, after);
 
   check('no requests left this machine', outside.length === 0, outside.slice(0, 3).join(' '));
   log(failures ? `${failures} FAILED` : 'ALL PASSED');
