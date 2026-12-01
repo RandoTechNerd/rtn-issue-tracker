@@ -1,0 +1,15 @@
+{
+  "name": "rtn-issue-tracker",
+  "version": "1.0.0",
+  "description": "A tiny, free, serverless issue tracker for homelabs, maker shops and small businesses.",
+  "license": "MIT",
+  "author": "RandoTechNerd",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8080 --bind 127.0.0.1",
+    "test": "electron test/smoke.cjs test-output"
+  },
+  "devDependencies": {
+    "electron": "^43.2.0"
+  }
+}

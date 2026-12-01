@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'">
+<meta name="description" content="RandoTechNerd Studios issue tracker: log what broke, paste a screenshot, and track the fix. Runs entirely in your browser.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<title>RandoTechNerd Studios Issue Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app-bar">
+    <span id="brand-mark" class="brand-mark"></span>
+    <h1><span id="brand-org"></span><span id="brand-app" class="brand-app">Issue Tracker</span></h1>
+    <nav class="tabs">
+        <button class="tab active" data-view="logger"><i data-ic="edit"></i> Log an Issue</button>
+        <button class="tab" data-view="dashboard"><i data-ic="lock"></i> Dashboard</button>
+    </nav>
+    <div class="app-bar-right">
+        <div id="conn-pill" class="conn-pill checking" title="Where issues are saved">Checking storage…</div>
+        <button class="icon-btn" id="btn-settings" title="Settings"><i data-ic="sliders"></i></button>
+    </div>
+</div>
+
+<!-- ==================================================== LOGGER VIEW -->
+<main id="view-logger" class="view active">
+    <div class="container">
+        <div class="eyebrow">// RandoTechNerd Studios</div>
+        <h2>Quick Issue Logger</h2>
+        <div class="subtitle" id="brand-subtitle"></div>
+
+        <form id="issueForm" autocomplete="off">
+            <div class="row">
+                <div class="form-group">
+                    <label for="initials">Initials <span class="required-tag">(Required)</span></label>
+                    <input type="text" id="initials" placeholder="e.g., JD">
+                    <span class="help-text">Type "Anon" to submit anonymously.</span>
+                </div>
+                <div class="form-group">
+                    <label for="department" id="dept-label">Department</label>
+                    <select id="department"></select>
+                    <input type="text" id="departmentOther" class="hidden" style="margin-top:8px;"
+                           placeholder="Which department?">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="refInput">
+                    <span id="ref-label-text">Related IDs</span>
+                    <span class="required-tag">(Optional)</span>
+                    <div class="tooltip">i
+                        <span class="tooltiptext">
+                            Type or scan an ID and press <b>Enter</b>, <b>Tab</b> or <b>,</b> to turn it into a tag.
+                            Paste a list and each entry becomes its own tag.<br><br>
+                            To label tags, pick a kind in the dropdown first; it applies to the tags you add next.
+                        </span>
+                    </div>
+                </label>
+                <div class="tag-field" id="refField">
+                    <select id="refKind" class="tag-kind-select" title="Label for the next tags you add"></select>
+                    <input type="text" id="refInput" class="tag-input" placeholder="Scan or type an ID, then Enter">
+                    <span id="refTags"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="issueType">What kind of issue is this?</label>
+                <select id="issueType">
+                    <option value="General Feedback/Complaint">General Feedback / Complaint</option>
+                    <option value="Workflow/Usability">Workflow / Usability Issue</option>
+                    <option value="Error/Exception/Popup">System Error / Exception Popup</option>
+                    <option value="Missing Data">Missing Data</option>
+                    <option value="Feature Request">Feature Request</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" placeholder="What is going wrong, or what needs fixing?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority Level</label>
+                <select id="priority">
+                    <option value="Low" selected>Low - Annoying, but I can work around it</option>
+                    <option value="Medium">Medium - Slowing me down</option>
+                    <option value="High">High - Blocking my work</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>
+                    <span id="screenshot-text">Screenshot (Optional)</span>
+                    <div class="tooltip">i
+                        <span class="tooltiptext">
+                            A full-screen capture helps: it shows which computer and program the problem was on.
+                            <br><br>
+                            <b>CTRL+SHIFT+S</b> to easily capture screenshot - then click below &amp; <b>CTRL+V</b> to paste.<br>
+                            If saved via Snipping Tool or Greenshot, use the Upload File button.
+                        </span>
+                    </div>
+                </label>
+                <div class="image-container">
+                    <div class="image-area" id="imageArea" tabindex="0">
+                        <span id="paste-instruction"><i data-ic="clipboard"></i> Click here, then press <b>Ctrl+V</b> to paste a screenshot</span>
+                    </div>
+                    <div class="image-side">
+                        <button type="button" class="btn-secondary" id="btn-upload"><i data-ic="upload"></i> Upload File</button>
+                        <input type="file" id="fileInput" accept="image/*" style="display:none;">
+                        <button type="button" class="btn-secondary hidden" id="btn-clear-img"
+                                ><i data-ic="x"></i> Clear Image</button>
+                    </div>
+                </div>
+
+                <!-- Annotation editor. Hidden until an image is pasted or uploaded. -->
+                <div id="annotator" class="annotator hidden">
+                    <div class="annot-shots" id="annot-shots"></div>
+                    <div class="annot-toolbar">
+                        <div class="annot-group">
+                            <button type="button" class="annot-btn active" data-tool="pan" title="Move / zoom the image"><i data-ic="move"></i></button>
+                            <button type="button" class="annot-btn" data-tool="pen" title="Draw"><i data-ic="pen"></i></button>
+                            <button type="button" class="annot-btn" data-tool="text" title="Add text">T</button>
+                        </div>
+
+                        <div class="annot-group" id="pen-options">
+                            <label class="annot-label">Width</label>
+                            <input type="range" id="pen-width" min="1" max="20" value="4" class="annot-range">
+                            <span class="annot-swatches" id="pen-colors"></span>
+                        </div>
+
+                        <div class="annot-group hidden" id="text-options">
+                            <label class="annot-label">Size</label>
+                            <button type="button" class="annot-btn" id="text-smaller" title="Smaller">−</button>
+                            <span class="annot-readout" id="text-size">24</span>
+                            <button type="button" class="annot-btn" id="text-bigger" title="Bigger">+</button>
+                            <button type="button" class="annot-btn annot-bold" id="text-bold" title="Bold">B</button>
+                            <button type="button" class="annot-btn annot-italic" id="text-italic" title="Italic">I</button>
+                            <button type="button" class="annot-btn annot-underline" id="text-underline" title="Underline">U</button>
+                            <span class="annot-swatches" id="text-colors"></span>
+                        </div>
+
+                        <div class="annot-group annot-right">
+                            <button type="button" class="annot-btn" id="zoom-out" title="Zoom out">−</button>
+                            <span class="annot-readout" id="zoom-level">100%</span>
+                            <button type="button" class="annot-btn" id="zoom-in" title="Zoom in">+</button>
+                            <button type="button" class="annot-btn" id="zoom-fit" title="Fit to window">Fit</button>
+                            <button type="button" class="annot-btn" id="annot-undo" title="Undo (Ctrl+Z)"><i data-ic="undo"></i></button>
+                            <button type="button" class="annot-btn" id="annot-fullscreen" title="Full screen (Esc to exit)"><i data-ic="maximize"></i></button>
+                        </div>
+                    </div>
+                    <div class="annot-stage" id="annot-stage">
+                        <canvas id="annot-canvas"></canvas>
+                        <input type="text" id="annot-text-input" class="annot-text-input hidden"
+                               placeholder="Type, then press Enter" autocomplete="off">
+                    </div>
+                    <div class="annot-hint">
+                        Drag to move the image · Ctrl+scroll to zoom · the form below stays usable while you zoom in.
+                    </div>
+                </div>
+
+                <input type="hidden" id="imageBase64">
+            </div>
+
+            <details id="advancedDetails">
+                <summary><i data-ic="plus"></i> Add More Details (Steps, App/Module, Error Text)</summary>
+                <div class="details-content">
+                    <div class="form-group">
+                        <label for="steps">Steps to Reproduce</label>
+                        <textarea id="steps" placeholder="Click here to start typing steps..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="appModule">App / Module</label>
+                        <select id="appModule"></select>
+                    </div>
+                    <div class="form-group conditional-group" id="freeTypeGroup">
+                        <label for="appModuleFreeText">Specify Area / Location (Optional)</label>
+                        <input type="text" id="appModuleFreeText" placeholder="e.g., Checkout page, front-desk printer">
+                    </div>
+                    <div class="form-group hidden" id="stackTraceGroup">
+                        <label for="stackTrace">Error / Stack Trace Text</label>
+                        <textarea id="stackTrace" placeholder="Paste the exact text from the error popup..."></textarea>
+                    </div>
+                </div>
+            </details>
+
+            <div id="logger-target" class="target-strip">
+                Saving to <b id="logger-target-path">…</b>
+            </div>
+
+            <button type="button" class="btn" id="btn-save">Submit Issue</button>
+
+            <!-- Stays up after the form resets, so the submitter can still grab the details to
+                 paste into a chat or an email. -->
+            <div id="submit-success" class="success-panel hidden">
+                <button type="button" class="success-dismiss" id="btn-dismiss-success" title="Dismiss">×</button>
+                <div class="success-head"><i data-ic="checkCircle"></i> Logged as <b id="success-id"></b></div>
+                <div class="success-sub">Saved as <span id="success-file"></span></div>
+                <div class="success-actions">
+                    <button type="button" class="btn-secondary" id="btn-copy-summary"><i data-ic="copy"></i> Copy for chat or email</button>
+                    <button type="button" class="btn-secondary" id="btn-copy-id"><i data-ic="copy"></i> Copy issue ID</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="footer">
+        <div id="brand-footer"></div>
+        <div class="footer-links">
+            <a href="https://randotechnerd.com/" target="_blank" rel="noopener">randotechnerd.com</a>
+            <a href="https://www.youtube.com/@RandoTechNerd" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://discord.gg/Satj2JU5Wn" target="_blank" rel="noopener">Discord</a>
+            <a href="https://brepcode.com/bins" target="_blank" rel="noopener">brepcode.com/bins</a>
+        </div>
+    </div>
+</main>
+
+<!-- ==================================================== DASHBOARD VIEW -->
+<main id="view-dashboard" class="view">
+    <div class="dash-toolbar">
+        <div class="dash-toolbar-left">
+            <span class="search-wrap"><i data-ic="search"></i><input type="text" id="global-search" class="search-box" placeholder="Search all issues…"></span>
+            <button class="btn btn-outline active" data-gfilter="Active">Show Active</button>
+            <button class="btn btn-outline" data-gfilter="All">Show All</button>
+            <button class="btn btn-outline" data-gfilter="Resolved">Show Resolved</button>
+            <div class="divider"></div>
+            <button class="btn btn-outline" id="btn-toggle-links" title="Highlight linked issues with matching colors"><i data-ic="link"></i> Show Linked Shading</button>
+        </div>
+        <div class="dash-toolbar-right">
+            <span id="save-status" class="save-status">All changes saved</span>
+            <button class="btn btn-outline" id="btn-refresh" title="Check for new issues"><i data-ic="refresh"></i> Refresh</button>
+            <button class="btn btn-outline" id="btn-export"><i data-ic="download"></i> CSV</button>
+            <button class="btn btn-outline" id="btn-lock" title="Lock the dashboard and return to the logger"><i data-ic="lock"></i> Lock</button>
+        </div>
+    </div>
+
+    <div id="dash-error" class="dash-error hidden"></div>
+
+    <div class="table-container">
+        <table id="issue-table">
+            <thead id="table-head"></thead>
+            <thead id="filter-head" class="filter-row"></thead>
+            <tbody id="table-body">
+                <tr><td colspan="10" class="table-empty">Initializing…</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="dash-count" id="dash-count"></div>
+</main>
+
+<!-- Autocomplete source for every people-picker cell. -->
+<datalist id="people-options"></datalist>
+
+<div id="toast">Copied to clipboard!</div>
+
+<!-- Image Modal -->
+<div id="img-modal" class="modal-overlay">
+    <img id="modal-img" src="" alt="Screenshot">
+</div>
+
+<!-- Notes Modal -->
+<div id="note-modal" class="modal-overlay">
+    <div class="note-modal-box">
+        <h3>Edit Notes</h3>
+        <input type="hidden" id="note-issue-id">
+        <textarea id="note-textarea" placeholder="Internal notes for whoever is working the issue..."></textarea>
+        <div class="note-modal-actions">
+            <button class="btn btn-outline" id="btn-note-cancel">Cancel</button>
+            <button class="btn" id="btn-note-save">Save Note</button>
+        </div>
+    </div>
+</div>
+
+<!-- Message dialog: a themed replacement for window.alert(). -->
+<div id="message-modal" class="modal-overlay">
+    <div class="note-modal-box" style="width:420px;">
+        <h3 id="message-title">Heads up</h3>
+        <p id="message-body" class="message-body"></p>
+        <div class="note-modal-actions">
+            <button class="btn" id="btn-message-ok">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Lock Modal -->
+<div id="lock-modal" class="modal-overlay">
+    <div class="note-modal-box" style="width:400px;">
+        <h3><i data-ic="lock"></i> Dashboard</h3>
+        <p class="help-text" style="margin-bottom:14px;">
+            The triage dashboard is for the people who work the issues. Enter the dashboard password to open it.
+        </p>
+        <input type="password" id="lock-password" class="copy-input"
+               style="width:100%; box-sizing:border-box; font-family:inherit;" placeholder="Password" autocomplete="off">
+        <div id="lock-error" class="lock-error hidden">Incorrect password.</div>
+        <div class="note-modal-actions" style="margin-top:18px;">
+            <button class="btn btn-outline" id="btn-lock-cancel">Cancel</button>
+            <button class="btn" id="btn-lock-submit">Unlock</button>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal-overlay">
+    <div class="note-modal-box" style="width:620px;">
+        <h3>Settings</h3>
+        <label class="settings-label">Where issues are saved</label>
+        <div class="copy-group">
+            <input type="text" id="settings-path" class="copy-input" spellcheck="false" readonly>
+            <button class="btn" id="btn-browse" style="width:auto; padding:10px 16px;"><i data-ic="folder"></i> Pick folder</button>
+            <button class="btn btn-outline" id="btn-use-browser" style="width:auto; padding:10px 16px;"><i data-ic="database"></i> This browser</button>
+        </div>
+        <p class="help-text" style="margin-bottom:18px;">
+            <b>This browser</b> keeps issues on this device only, which is handy for trying it out.
+            <b>Pick folder</b> (Chrome or Edge) saves into a folder you choose, such as a NAS share or a
+            synced Google Drive / OneDrive folder. Everyone who points at the same folder shares one tracker.
+            Nothing is uploaded anywhere: there is no server.
+            <button type="button" class="link-btn hidden" id="btn-reset-demo"><i data-ic="rotate"></i> Reset demo examples</button>
+        </p>
+
+        <label class="settings-label">Default initials</label>
+        <input type="text" id="settings-initials" class="copy-input" style="width:100%; box-sizing:border-box; margin-bottom:18px;" placeholder="e.g., JD">
+
+        <label class="settings-label" id="dept-label-settings">Default department</label>
+        <select id="settings-department" class="copy-input" style="width:100%; box-sizing:border-box; margin-bottom:18px;"></select>
+
+        <label class="settings-label">Open on</label>
+        <select id="settings-tab" class="copy-input" style="width:100%; box-sizing:border-box; margin-bottom:20px;">
+            <option value="logger">Log an Issue</option>
+            <option value="dashboard">Dashboard</option>
+        </select>
+
+        <div id="people-section" class="hidden">
+            <label class="settings-label">Watchlist people</label>
+            <p class="help-text" style="margin-top:-2px; margin-bottom:10px;">
+                Shared with the team. Paste a whole list, commas, tabs, semicolons or one per
+                line all work, or type a single name. Use whatever form you file under, e.g.
+                <code>jdoe</code> or <code>JD</code>.
+            </p>
+            <div class="copy-group" style="margin-bottom:6px;">
+                <textarea id="people-new" class="copy-input" rows="2"
+                          style="flex:1; font-family:inherit; resize:vertical;"
+                          placeholder="jdoe, asmith, …"></textarea>
+                <button class="btn" id="btn-people-add" style="width:auto; padding:10px 18px;">Add</button>
+            </div>
+            <div id="people-list" class="chip-list"></div>
+            <div id="people-error" class="lock-error hidden"></div>
+            <hr class="settings-rule">
+
+            <label class="settings-label">Columns</label>
+            <p class="help-text" style="margin-top:-2px; margin-bottom:10px;">
+                Tick the columns you want to see, this is your own view, it doesn't change anyone
+                else's. Drag the column headers on the dashboard to reorder them. New columns are
+                shared with everyone; each one stores its own tag on an issue, and anyone not showing
+                that column simply ignores it.
+            </p>
+            <div id="column-list" class="column-list"></div>
+            <div class="copy-group" style="margin-bottom:6px;">
+                <input type="text" id="column-new-title" class="copy-input" placeholder="New column name" style="flex:1;">
+                <select id="column-new-type" class="copy-input" style="flex:0 0 150px;">
+                    <option value="text">Free text</option>
+                    <option value="people">People picker</option>
+                </select>
+                <button class="btn" id="btn-column-add" style="width:auto; padding:10px 18px;">Add</button>
+            </div>
+            <div id="column-error" class="lock-error hidden"></div>
+            <hr class="settings-rule">
+        </div>
+
+        <div id="access-section" class="hidden">
+            <label class="settings-label">Dashboard passwords</label>
+            <p class="help-text" style="margin-top:-2px; margin-bottom:10px;">
+                Shared with the whole team, adding one here lets anyone on any computer use it.
+                Stored in the shared folder, not on this PC.
+            </p>
+            <div id="access-list" class="access-list"></div>
+            <div id="access-builtin-note" class="help-text hidden" style="margin-bottom:10px;">
+                Using the built-in starter password. Add your own below, then remove the starter one.
+            </div>
+            <div class="copy-group" style="margin-bottom:6px;">
+                <input type="text" id="access-new-label" class="copy-input" placeholder="Label (e.g. Front desk)" style="flex:1;">
+                <input type="text" id="access-new-password" class="copy-input" placeholder="New password" style="flex:1;">
+                <button class="btn" id="btn-access-add" style="width:auto; padding:10px 18px;">Add</button>
+            </div>
+            <div id="access-error" class="lock-error hidden"></div>
+        </div>
+
+        <div class="settings-version">
+            <span id="brand-settings-name">Issue Tracker</span> <b id="settings-version">-</b> · running from <span id="settings-origin">-</span>
+        </div>
+
+        <div class="note-modal-actions">
+            <button class="btn btn-outline" id="btn-settings-cancel">Cancel</button>
+            <button class="btn" id="btn-settings-save">Save &amp; Reconnect</button>
+        </div>
+    </div>
+</div>
+
+<script src="branding.js"></script>
+<script src="icons.js"></script>
+<script src="seed.js"></script>
+<script src="tracker-web.js"></script>
+<script src="app.js"></script>
+<script src="logger.js"></script>
+<script src="dashboard.js"></script>
+<!-- Loaded last, and only wakes up once an image is actually added. -->
+<script src="annotate.js" defer></script>
+</body>
+</html>
