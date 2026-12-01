@@ -64,7 +64,7 @@ window.TrackerSeed = (() => {
         description: 'The store-bought drawer separators in the kitchen drawer got knocked out of line AGAIN. They keep sliding ' +
           'out of place, and everything ends up in one big jumble. Can you make something that actually fits this drawer and stays put?',
         steps: '1.) Open the kitchen drawer\n2.) Try to find the lid that fits\n3.) Give up',
-        appModule: '', references: [{ value: 'Kitchen drawer', kind: 'Part' }],
+        appModule: '', references: [{ value: 'Kitchen', kind: 'Room' }, { value: 'Kitchen drawer', kind: 'Part' }],
         image: 'img/drawer-real.jpg',
         state: {
           status: 'Resolved', priority: 'High', ticket: 'brepcode.com/bins',
@@ -80,7 +80,7 @@ window.TrackerSeed = (() => {
       {
         when: ago(12, 21, 52), initials: 'MRS. RTN', department: 'Household', issueType: 'Feature Request', priority: 'Low',
         description: 'Bathroom drawer next, please! Same problem, smaller drawer. Needs a spot for the hair dryer cord.',
-        steps: '', appModule: 'BREPcode - brepcode.com/bins', references: [{ value: 'Bathroom vanity drawer', kind: 'Part' }],
+        steps: '', appModule: 'BREPcode - brepcode.com/bins', references: [{ value: 'Bathroom', kind: 'Room' }, { value: 'Bathroom vanity drawer', kind: 'Part' }],
         image: null,
         state: { status: 'In Progress', watch: ['Mrs. RTN'], comments: [
           { by: 'RTN', days: 6, hour: 18, text: 'Drawer photo is in the bins tool now. Printing a test corner tonight to check the fit.', images: [] },
@@ -108,7 +108,7 @@ window.TrackerSeed = (() => {
       {
         when: ago(1, 11, 4), initials: 'RTN', department: 'Homelab', issueType: 'Missing Data', priority: 'Medium',
         description: 'Garage Wi-Fi drops every time the shop vac runs. Bambu loses its connection and the camera feed freezes.',
-        steps: '', appModule: 'Network / Wi-Fi', references: [{ value: 'Garage AP', kind: 'Part' }],
+        steps: '', appModule: 'Network / Wi-Fi', references: [{ value: 'Garage', kind: 'Room' }, { value: 'Garage AP', kind: 'Part' }],
         image: null,
         state: { status: 'Submitted', comments: [] },
       },
@@ -127,7 +127,7 @@ window.TrackerSeed = (() => {
         description: 'Printed the test corner for the IKEA KUGGIS box. The corner comes out almost square, but the box has a ' +
           'rounded inside corner, so the bins will not seat all the way. The corner needs more radius for KUGGIS.',
         steps: '1.) brepcode.com/bins, KUGGIS preset\n2.) Print the test corner on the A1 mini\n3.) Drop it in the box: it rocks on the rounded corner',
-        appModule: 'BREPcode - brepcode.com/bins', references: [{ value: 'IKEA KUGGIS', kind: 'Part' }, { value: 'Bins test corner', kind: 'Model' }, { value: 'A1 mini', kind: 'Printer' }],
+        appModule: 'BREPcode - brepcode.com/bins', references: [{ value: 'Office', kind: 'Room' }, { value: 'IKEA KUGGIS', kind: 'Part' }, { value: 'Bins test corner', kind: 'Model' }, { value: 'A1 mini', kind: 'Printer' }],
         image: 'img/kuggis-corner.jpg',
         state: { status: 'Submitted', comments: [] },
         linkToFirst: true,

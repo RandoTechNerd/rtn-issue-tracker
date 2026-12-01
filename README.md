@@ -13,7 +13,7 @@ and tracked through the fix.
 
 ## Features
 
-- **Quick issue form:** initials, area, type, priority, description, and related tags (printer, model, part...).
+- **Quick issue form:** initials, area, type, priority, description, and related tags (room, printer, model, part...).
 - **Screenshots:** paste with Ctrl+V, drop or upload, as many as you like, with a pen and text markup tool.
 - **Dashboard** (password-locked): filter, search, sort, set status and priority, a watchlist,
   a Fix / Link column, linked issues with colour shading, and CSV export.
