@@ -21,7 +21,7 @@ window.TrackerSeed = (() => {
     if (sub) { g.fillStyle = '#a39e99'; g.font = '22px "Share Tech Mono", monospace'; g.fillText(sub, 40, H - 20); }
   }
 
-  // A phone-style photo of the junk drawer: wood, store-bought dividers, one snapped.
+  // A phone-style photo of the junk drawer: wood, store-bought dividers knocked out of line.
   function drawerBroken() {
     const [c, g] = canvas();
     const wood = g.createLinearGradient(0, 0, W, H);
@@ -33,15 +33,15 @@ window.TrackerSeed = (() => {
     g.fillStyle = '#c9c2b8'; g.fillRect(130, 90, 1020, 520);
     g.fillStyle = '#f4f2ee';
     [[370, 90, 18, 520], [130, 330, 240, 16], [760, 90, 18, 300], [778, 380, 372, 16]].forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
-    // the snapped one, lying crooked
+    // the ones that slid out of place, lying crooked
     g.save(); g.translate(560, 470); g.rotate(-0.42); g.fillRect(-150, -9, 300, 18); g.restore();
     g.save(); g.translate(905, 520); g.rotate(0.3); g.fillRect(-60, -9, 120, 18); g.restore();
     // clutter
     const blobs = [['#3b82f6', 220, 200, 50], ['#e8603b', 260, 470, 34], ['#22c55e', 600, 210, 40], ['#facc15', 980, 220, 30], ['#a855f7', 1050, 500, 44], ['#ef4444', 640, 540, 26]];
     blobs.forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, r * 1.6, r, 0.4, 0, Math.PI * 2); g.fill(); });
     g.strokeStyle = '#e8603b'; g.lineWidth = 7; g.beginPath(); g.arc(560, 470, 130, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#e8603b'; g.font = '700 36px "Space Grotesk", sans-serif'; g.fillText('SNAPPED AGAIN', 650, 330);
-    caption(g, 'Kitchen junk drawer: store-bought divider, tab broke off', 'IMG_4471.jpg');
+    g.fillStyle = '#e8603b'; g.font = '700 36px "Space Grotesk", sans-serif'; g.fillText('SLID OUT AGAIN', 650, 330);
+    caption(g, 'Kitchen junk drawer: store-bought dividers slid out of place', 'IMG_4471.jpg');
     return jpeg(c);
   }
 
@@ -166,8 +166,8 @@ window.TrackerSeed = (() => {
     const issues = [
       {
         when: ago(18, 19, 12), initials: 'MRS. RTN', department: 'Household', issueType: 'General Feedback/Complaint', priority: 'High',
-        description: 'The store-bought drawer separators in the kitchen junk drawer broke AGAIN. The little plastic tabs snapped, ' +
-          'so the dividers fall over and everything slides into one big pile. Can you make something sturdier that actually fits this drawer?',
+        description: 'The store-bought drawer separators in the kitchen junk drawer got knocked out of line AGAIN. They keep sliding ' +
+          'out of place, and everything ends up in one big jumble. Can you make something that actually fits this drawer and stays put?',
         steps: '1.) Open the junk drawer\n2.) Try to find the tape measure\n3.) Give up',
         appModule: '', references: [{ value: 'Kitchen junk drawer', kind: 'Part' }, { value: 'IKEA ALEX', kind: 'Part' }],
         image: drawerBroken,
@@ -177,7 +177,7 @@ window.TrackerSeed = (() => {
           watch: ['Mrs. RTN', 'RTN'],
           comments: [
             { by: 'RTN', days: 17, hour: 9, text: 'On it. Measured the drawer: 292 x 522 mm. A 9 x 5 Gridfinity grid fits with a little left over for edge bins.', images: [drawerMeasured] },
-            { by: 'RTN', days: 12, hour: 21, text: 'Fixed for good: made a drawer organizer tool at brepcode.com/bins, laid out the bins on top of a photo of the drawer, and printed the set in PETG. No more snapping tabs.', images: ['bins'] },
+            { by: 'RTN', days: 12, hour: 21, text: 'Fixed for good: made a drawer organizer tool at brepcode.com/bins, laid out the bins on top of a photo of the drawer, and printed the set in PETG. Every bin is locked into the grid, so nothing slides around anymore.', images: ['bins'] },
             { by: 'MRS. RTN', days: 12, hour: 21, min: 40, text: 'LOVE them. Everything stays put. The bathroom drawer is next!', images: [] },
           ],
         },
