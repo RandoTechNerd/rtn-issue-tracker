@@ -79,5 +79,6 @@ npm test
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Made by [RandoTechNerd](https://randotechnerd.com/) ·
+MIT. See [LICENSE](LICENSE). The bundled fonts (DM Sans, Space Grotesk, Share Tech Mono) are under the
+SIL Open Font License 1.1; see `fonts/OFL-*.txt`. Made by [RandoTechNerd](https://randotechnerd.com/) ·
 [YouTube](https://www.youtube.com/@RandoTechNerd) · [Discord](https://discord.gg/Satj2JU5Wn)
