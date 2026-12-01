@@ -12,7 +12,7 @@
     appName: 'Issue Tracker', orgName: '', accentColor: '#E8603B', loggerSubtitle: '', contactLine: '',
     starterPassword: 'changeme', departmentLabel: 'Department', departments: ['General'],
     referenceLabel: 'Related IDs', referenceKinds: [], appModules: [], ticketColumnTitle: 'Ticket #',
-    ticketPrefix: '', copyTargetName: 'chat or email', version: '1.0.0',
+    ticketPrefix: '', copyTargetName: 'chat or email', version: '1.0.0', demoMode: false, githubUrl: '',
   };
   const BRAND = Object.assign({}, DEFAULTS, window.TRACKER_BRANDING || {});
   ['departments', 'referenceKinds', 'appModules'].forEach((k) => {

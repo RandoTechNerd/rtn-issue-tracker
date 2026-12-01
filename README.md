@@ -37,14 +37,18 @@ It's plain HTML, CSS and JavaScript. Serve the folder with any static web server
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-and open http://127.0.0.1:8080/. It also works on GitHub Pages, Netlify, Cloudflare Pages, or any
-web host: upload the files as they are.
+and open http://127.0.0.1:8080/ for the app, or http://127.0.0.1:8080/about.html for the explainer
+page (what it is and how it works, with a "Try the demo" button). It also works on GitHub Pages,
+Netlify, Cloudflare Pages, or any web host: upload the files as they are.
 
-The first visit fills in a few example issues so you can see how it works. To start clean, open
-Settings and pick a folder (or clear the site's data in your browser).
+**Demo mode** (`demoMode: true` in `branding.js`, the default here): the first visit fills in a few
+example issues, and while issues are kept in "This browser" the dashboard opens with **no password**
+and a DEMO strip. To start clean, open Settings and pick a folder (or clear the site's data).
 
-The dashboard starter password is **`changeme`**. Unlock the dashboard, open Settings, add your own
-password, then remove the starter one. (Or change `starterPassword` in `branding.js`.)
+As soon as you pick a real folder, the dashboard is password-locked. The starter password is
+**`changeme`**: unlock the dashboard, open Settings, add your own password, then remove the starter
+one. Set `demoMode: false` to require the password everywhere, and change `starterPassword` to pick
+a different starter.
 
 ## Customise
 
@@ -59,10 +63,14 @@ Edit `branding.js`:
 | `appModules` | The "App / Module" list under Add More Details |
 | `ticketColumnTitle`, `ticketPrefix` | The dashboard's Fix / Link column |
 | `starterPassword` | Dashboard password until you set your own |
+| `demoMode` | Open dashboard (no password) while issues are kept in this browser |
+| `githubUrl` | Where the demo strip's "Get it on GitHub" link points |
 
 Example issues live in `seed.js`; delete its `<script>` tag in `index.html` to start with none.
 
 ## How it stores data
+
+![How it works: each issue is a JPEG with its details after a marker](docs/how-it-works.jpg)
 
 Every issue is a `.jpg` (the screenshot) with the issue details appended after a marker, so each
 issue file still opens as a normal picture. Dashboard edits and comments live in
@@ -91,7 +99,7 @@ the same issue folder.
 
 ## Test
 
-`test/smoke.cjs` runs the page in a hidden Electron window and checks 28 things (theme, examples, real photos,
+`test/smoke.cjs` runs the page in a hidden Electron window and checks 38 things (theme, examples, real photos, demo mode, the explainer page,
 logging, dashboard, comments with pasted images, merging, reloads, no outside requests):
 
 ```

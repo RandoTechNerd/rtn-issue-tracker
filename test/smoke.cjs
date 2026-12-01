@@ -73,6 +73,25 @@ app.whenReady().then(async () => {
   check('storage pill shows this browser', /This browser/.test(look.pill), look.pill);
   await shot('01-logger');
 
+  // --- demo mode: the dashboard opens with no password ---------------------------
+  const demo = await js(`(async () => {
+    const strip = !document.getElementById('demo-strip').classList.contains('hidden');
+    document.querySelector('.tab[data-view="dashboard"]').click();
+    await new Promise(r => setTimeout(r, 1500));
+    const out = { strip, open: document.getElementById('view-dashboard').classList.contains('active'),
+      modal: document.getElementById('lock-modal').classList.contains('open'),
+      rows: document.querySelectorAll('.row-main').length,
+      lockHidden: getComputedStyle(document.getElementById('btn-lock')).display === 'none',
+      aboutLink: !!document.querySelector('.app-bar a[href="about.html"]') };
+    switchView('logger');
+    return out;
+  })()`);
+  check('demo strip shown', demo.strip);
+  check('demo dashboard opens without a password', demo.open && !demo.modal, JSON.stringify(demo));
+  check('demo dashboard lists the examples', demo.rows >= 3, demo.rows);
+  check('lock button hidden in demo', demo.lockHidden);
+  check('app links to the explainer', demo.aboutLink);
+
   // --- log a new issue -------------------------------------------------------
   await js(`(async () => {
     document.getElementById('initials').value = 'rtn';
@@ -207,6 +226,31 @@ app.whenReady().then(async () => {
   await wait(2500);
   const after = await js(`(async () => (await window.tracker.scan()).issues.length)()`);
   check('data survives a reload, no duplicate seeding', after === 8, after);
+
+  // --- the explainer page --------------------------------------------------------
+  await win.loadURL(url.replace('index.html', 'about.html'));
+  await wait(1500);
+  const about = await js(`({
+    title: document.title,
+    h1: document.querySelector('h1').innerText,
+    github: [...document.querySelectorAll('a')].filter(a => a.href.includes('github.com/RandoTechNerd/rtn-issue-tracker')).length,
+    demo: [...document.querySelectorAll('a')].filter(a => a.getAttribute('href') === 'index.html').length,
+    imgs: [...document.images].map(i => i.naturalWidth).filter(w => w > 0).length,
+    allImgs: document.images.length,
+    marker: document.body.innerText.includes('===ISSUE_DATA_START==='),
+    idgen: document.querySelector('.idgen').textContent.split(String.fromCharCode(10)).join('').split(' ').join('').toLowerCase(),
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  })`);
+  check('explainer loads', /how it works/i.test(about.title), about.title);
+  check('explainer links to GitHub', about.github >= 3, about.github);
+  check('explainer links to the demo', about.demo >= 3, about.demo);
+  check('explainer images all load', about.imgs === about.allImgs && about.allImgs >= 3, `${about.imgs}/${about.allImgs}`);
+  check('explainer shows the JPEG marker + ID breakdown', about.marker && about.idgen.startsWith('26year'), about.idgen);
+  check('explainer has no sideways overflow', !about.overflow);
+  for (const [i, sel] of [['a', null], ['b', '#how'], ['c', '.jpeg'], ['d', '.idgen'], ['e', '#features'], ['f', '.two']]) {
+    if (sel) await js(`document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.querySelector('${sel}').getBoundingClientRect().top + window.scrollY - 90);`);
+    await shot(`06${i}-about`);
+  }
 
   check('no requests left this machine', outside.length === 0, outside.slice(0, 3).join(' '));
   log(failures ? `${failures} FAILED` : 'ALL PASSED');

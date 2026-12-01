@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<title>Issue Tracker: how it works · RandoTechNerd Studios</title>
+<meta name="description" content="A free, open-source issue tracker that is just a web page looking in a folder. Every issue is a JPEG with its details tucked inside. No server, no account.">
+<meta property="og:title" content="RandoTechNerd Studios Issue Tracker">
+<meta property="og:description" content="Log what broke, paste a photo, track it to the fix. Free, open source, no server.">
+<meta property="og:image" content="docs/social-card.jpg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="about.css">
+</head>
+<body>
+
+<header class="top">
+    <a class="brand" href="about.html"><span id="cube"></span><span class="org">RandoTechNerd Studios</span><span>Issue Tracker</span></a>
+    <nav>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="https://github.com/RandoTechNerd/rtn-issue-tracker" target="_blank" rel="noopener">GitHub</a>
+        <a class="cta small" href="index.html">Try the demo</a>
+    </nav>
+</header>
+
+<main>
+
+<!-- ============================================================ hero -->
+<section class="hero">
+    <div class="hero-text">
+        <div class="eyebrow">// Free · open source · no server</div>
+        <h1>An issue tracker that's just a web page looking in a folder.</h1>
+        <p class="lead">Something broke? Log it, paste a photo, mark it up, and track it until it's fixed.
+            Built for a household, a homelab, a maker shop or a small business. There's no account to make,
+            no server to run, and nothing gets uploaded anywhere.</p>
+        <div class="cta-row">
+            <a class="cta" href="index.html">Try the demo <span class="sub">no password</span></a>
+            <a class="ghost" href="https://github.com/RandoTechNerd/rtn-issue-tracker" target="_blank" rel="noopener">Get the code on GitHub</a>
+        </div>
+    </div>
+    <figure class="hero-photo">
+        <img src="img/drawer-real.jpg" alt="A jumbled kitchen drawer: the store-bought dividers slid out of place" width="477" height="805">
+        <figcaption><b>Issue #1, logged by Mrs. RandoTechNerd:</b> the store-bought drawer dividers slid out of place
+            again. Resolved with custom bins from <a href="https://brepcode.com/bins" target="_blank" rel="noopener">brepcode.com/bins</a>.</figcaption>
+    </figure>
+</section>
+
+<!-- ============================================================ how -->
+<section id="how" class="block">
+    <div class="eyebrow">// How it works</div>
+    <h2>Three simple ideas</h2>
+
+    <div class="idea">
+        <div class="idea-no">01</div>
+        <div class="idea-body">
+            <h3>The app is one web page. The data is one folder.</h3>
+            <p>Open the page, point it at a folder, and that folder is your tracker. Put the folder on a NAS or
+                in a synced Google Drive / OneDrive / Dropbox folder and everyone who opens the page and picks
+                that same folder shares one tracker. In the demo, issues live in your own browser instead.</p>
+            <div class="flow">
+                <div class="node"><b>Your browser</b><span>the page: index.html + a few .js files</span></div>
+                <div class="arrow">reads &amp; writes</div>
+                <div class="node folder"><b>One folder</b>
+                    <span class="file">MRS-RTN_Household_2026-11-12_1912.jpg</span>
+                    <span class="file">RTN_Garage_2026-11-28_0940.jpg</span>
+                    <span class="file">tracker_dashboard_state.json</span>
+                    <span class="file">tracker_columns.json</span>
+                    <span class="file">tracker_access.json</span>
+                </div>
+            </div>
+            <p class="small">No database and no server: the browser's File System Access API (Chrome / Edge) lets the
+                page read and save files in a folder you pick, and only that folder.</p>
+        </div>
+    </div>
+
+    <div class="idea">
+        <div class="idea-no">02</div>
+        <div class="idea-body">
+            <h3>Every issue is a JPEG with its details tucked inside.</h3>
+            <p>When you submit, the page saves your screenshot as a normal <code>.jpg</code>, then adds the issue's
+                details to the end of that same file, after a marker line. Picture viewers stop reading at the end
+                of the image, so the file still opens as a plain photo anywhere. The tracker reads just the last
+                32 KB of each file to find the details, so even a big folder loads fast.</p>
+            <div class="jpeg">
+                <div class="jpeg-img"><img src="img/defroster-tab.jpg" alt="" width="1254" height="726"><span>JPEG image data<br><small>(what any photo viewer shows)</small></span></div>
+                <div class="jpeg-marker">===ISSUE_DATA_START===</div>
+                <pre class="jpeg-json">{
+  "id": "261128094000-RTN",
+  "initials": "RTN",
+  "department": "Garage",
+  "issueType": "General Feedback/Complaint",
+  "priority": "High",
+  "description": "The rear window defroster tab
+                  came loose in the Tardis...",
+  "references": [
+    { "value": "Rear defroster tab", "kind": "Part" }
+  ],
+  "status": "Submitted"
+}</pre>
+            </div>
+            <p class="small">Extra screenshots and comment pictures are saved beside it as plain <code>.jpg</code> files.
+                Status, notes, comments and other dashboard edits go in <code>tracker_dashboard_state.json</code>, and
+                only the fields you change get written, so two people editing at once don't overwrite each other.</p>
+        </div>
+    </div>
+
+    <div class="idea">
+        <div class="idea-no">03</div>
+        <div class="idea-body">
+            <h3>Issue numbers come from the clock, not a counter.</h3>
+            <p>There's no server handing out "next number", so each issue builds its own ID from the moment it was
+                logged plus the reporter's initials. It sorts by date on its own, and two people only collide if they
+                share initials and submit in the same second.</p>
+            <div class="idgen">
+                <span class="seg"><b>26</b><i>year</i></span><span class="seg"><b>11</b><i>month</i></span><span class="seg"><b>28</b><i>day</i></span><span class="seg"><b>09</b><i>hour</i></span><span class="seg"><b>40</b><i>min</i></span><span class="seg"><b>00</b><i>sec</i></span><span class="dash">-</span><span class="seg accent"><b>RTN</b><i>initials</i></span>
+            </div>
+            <p class="small">The file name is readable at a glance too: <code>RTN_Garage_2026-11-28_0940.jpg</code> =
+                initials, area, date, time. Type "Anon" as your initials to submit anonymously.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ features -->
+<section id="features" class="block">
+    <div class="eyebrow">// What you can do with it</div>
+    <h2>Features</h2>
+    <div class="grid">
+        <div class="card"><h3>Paste a screenshot</h3><p>Ctrl+V, drag in, or upload, as many as you like. Mark them up with a pen and text before you submit.</p></div>
+        <div class="card"><h3>Tags</h3><p>Tag related things (a printer, a model, a video, a part). Each kind gets its own colour, and tags are searchable.</p></div>
+        <div class="card"><h3>Dashboard</h3><p>Filter, search and sort. Set status and priority, add people to a watchlist, and record the fix or a link.</p></div>
+        <div class="card"><h3>Comments with pictures</h3><p>Every issue has a thread. Paste or drop any number of photos into a comment.</p></div>
+        <div class="card"><h3>Linked issues</h3><p>Link related issues together and turn on shading to see each group in its own colour.</p></div>
+        <div class="card"><h3>Custom columns + CSV</h3><p>Add your own columns, choose which ones you see, and export to CSV.</p></div>
+        <div class="card"><h3>Make it yours</h3><p>One file, <code>branding.js</code>, sets the name, colour, areas, tag kinds and dropdowns.</p></div>
+        <div class="card"><h3>Private by design</h3><p>No account and no tracking. Your issues stay in your browser or your own folder.</p></div>
+    </div>
+    <figure class="shot"><img src="docs/real-issue.jpg" alt="The dashboard with a real issue open: the defroster tab photo and its comment thread" width="1600" height="1024"></figure>
+</section>
+
+<!-- ============================================================ demo vs real -->
+<section class="block two">
+    <div>
+        <div class="eyebrow">// Demo vs. your own tracker</div>
+        <h2>Try it, then make it yours</h2>
+        <p><b>The demo</b> runs entirely in your browser with a few example issues from the RandoTechNerd shop.
+            The dashboard is open, with <b>no password</b>, so you can poke at everything. Anything you add stays on
+            your device only. Use Settings &gt; Reset demo examples to start over.</p>
+        <p><b>Your own tracker:</b> open Settings, click <b>Pick folder</b> (Chrome or Edge) and choose a shared
+            folder. From then on the dashboard is password-locked (starter password <code>changeme</code>; change it
+            in Settings). Or grab the code from GitHub and host your own copy anywhere: it's plain HTML, CSS and
+            JavaScript, so any web host works.</p>
+        <div class="cta-row">
+            <a class="cta" href="index.html">Open the demo</a>
+            <a class="ghost" href="https://github.com/RandoTechNerd/rtn-issue-tracker" target="_blank" rel="noopener">github.com/RandoTechNerd/rtn-issue-tracker</a>
+        </div>
+    </div>
+    <div class="note">
+        <h3>Good to know</h3>
+        <ul>
+            <li>The dashboard password is a speed bump, not security. Anyone who can open the folder can read the issue files.</li>
+            <li>Built for homes, homelabs, maker shops and small businesses. For a bigger company, check your IT rules first: you may need to wrap it as a desktop app or host it behind your company sign-in.</li>
+            <li>Free and open source under the MIT license.</li>
+        </ul>
+    </div>
+</section>
+
+</main>
+
+<footer class="foot">
+    <div>RandoTechNerd Studios · MIT license</div>
+    <div class="links">
+        <a href="https://randotechnerd.com/" target="_blank" rel="noopener">randotechnerd.com</a>
+        <a href="https://github.com/RandoTechNerd/rtn-issue-tracker" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.youtube.com/@RandoTechNerd" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://discord.gg/Satj2JU5Wn" target="_blank" rel="noopener">Discord</a>
+        <a href="https://brepcode.com/bins" target="_blank" rel="noopener">brepcode.com/bins</a>
+    </div>
+</footer>
+
+<script src="icons.js"></script>
+<script src="about.js"></script>
+</body>
+</html>

@@ -97,6 +97,20 @@ button .ic, .tab .ic { margin-right: 2px; }
 .icon-btn:hover { color: var(--brand-red); border-color: var(--brand-red); }
 .icon-btn .ic { margin: 0; }
 
+/* ------------------------------------------------------------- demo strip */
+.demo-strip {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 8px 20px;
+    background: rgba(232,96,59,0.08); border-bottom: 1px solid rgba(232,96,59,0.3);
+    font-size: 0.85em; color: var(--muted);
+}
+.demo-strip a { color: var(--text-main); text-decoration: none; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9em; display: inline-flex; align-items: center; gap: 6px; }
+.demo-strip a:hover { color: var(--brand-red); }
+.demo-badge, .demo-tag { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.14em; background: var(--brand-red); color: var(--accent-ink); padding: 2px 8px; border-radius: 2px; font-size: 0.85em; }
+.demo-tag { font-size: 0.7em; padding: 1px 6px; margin-left: 4px; }
+.tab.active .demo-tag { background: var(--accent-ink); color: var(--brand-red); }
+body.demo #btn-lock { display: none; }
+a.icon-btn { text-decoration: none; }
+
 /* ------------------------------------------------------------- views */
 .view { display: none; }
 .view.active { display: block; }

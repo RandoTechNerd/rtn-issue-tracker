@@ -116,6 +116,29 @@ async function unlockDashboard(password) {
   return true;
 }
 
+// ------------------------------------------------------------------ demo mode
+
+// While issues live in "This browser" (the website demo), the dashboard needs no password.
+// Picking a real folder turns the lock back on.
+const isDemo = () => !!BRAND.demoMode && window.tracker.storageKind() === 'browser';
+
+function applyDemoMode() {
+  const demo = isDemo();
+  document.body.classList.toggle('demo', demo);
+  $('demo-strip').classList.toggle('hidden', !demo);
+  const tab = document.querySelector('.tab[data-view="dashboard"]');
+  if (demo) {
+    dashboardUnlocked = true;
+    tab.innerHTML = `${ic('grid')} Dashboard <span class="demo-tag">demo</span>`;
+  } else if (document.body.dataset.wasDemo === '1') {
+    // Just left the demo for a real folder: lock it again.
+    dashboardUnlocked = false;
+    tab.innerHTML = `${ic('lock')} Dashboard`;
+    if ($('view-dashboard').classList.contains('active')) switchView('logger');
+  }
+  document.body.dataset.wasDemo = demo ? '1' : '0';
+}
+
 function lockDashboard() {
   dashboardUnlocked = false;
   document.querySelector('.tab[data-view="dashboard"]').innerHTML = `${ic('lock')} Dashboard`;
@@ -295,7 +318,8 @@ function openSettings() {
 
   // Password management is only offered to someone who has already unlocked the dashboard.
   showAccessError('');
-  $('access-section').classList.toggle('hidden', !dashboardUnlocked);
+  $('access-section').classList.toggle('hidden', !dashboardUnlocked || isDemo());
+  $('access-demo-note').classList.toggle('hidden', !isDemo());
   $('people-section').classList.toggle('hidden', !dashboardUnlocked);
   if (dashboardUnlocked) {
     renderAccessList();
@@ -326,6 +350,7 @@ async function saveSettings() {
   });
   closeSettings();
   if (APP.config.initials && !$('initials').value) $('initials').value = APP.config.initials;
+  applyDemoMode();
   // Apply the new default straight away rather than waiting for a restart.
   Logger.applyDefaultDepartment(APP.config.department);
 
@@ -353,6 +378,7 @@ async function resetDemo() {
   if (!window.confirm('Put the example issues back? This erases everything stored in this browser.')) return;
   await window.tracker.resetDemo();
   closeSettings();
+  applyDemoMode();
   Dashboard.invalidate();
   if (dashboardUnlocked) await Dashboard.reload(); else await refreshConnection();
   toast('Examples restored');
@@ -461,9 +487,11 @@ async function boot() {
 
   Logger.init();
   Dashboard.init();
+  applyDemoMode();
+  if (BRAND.githubUrl) document.querySelectorAll('[data-github]').forEach((a) => { a.href = BRAND.githubUrl; });
 
   switchView('logger');
-  if (APP.config.startTab === 'dashboard') openLockModal();
+  if (APP.config.startTab === 'dashboard') switchView('dashboard');
 
   // Startup does a two-call reachability probe and nothing more. The issue folder is not
   // read until someone unlocks the dashboard, which most users never do.

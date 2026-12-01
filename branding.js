@@ -14,5 +14,10 @@ window.TRACKER_BRANDING = {
   ticketColumnTitle: 'Fix / Link',
   ticketPrefix: '',
   copyTargetName: 'Discord or text',
-  version: '1.0.0',
+  // Demo mode: while issues are kept in "This browser", the dashboard opens with no password and
+  // a DEMO strip links to the explainer. Picking a real folder in Settings brings the lock back.
+  // Set to false to require the password everywhere.
+  demoMode: true,
+  githubUrl: 'https://github.com/RandoTechNerd/rtn-issue-tracker',
+  version: '1.1.0',
 };

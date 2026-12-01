@@ -20,8 +20,17 @@
     </nav>
     <div class="app-bar-right">
         <div id="conn-pill" class="conn-pill checking" title="Where issues are saved">Checking storage…</div>
+        <a class="icon-btn" href="about.html" title="What is this? How it works"><i data-ic="info"></i></a>
         <button class="icon-btn" id="btn-settings" title="Settings"><i data-ic="sliders"></i></button>
     </div>
+</div>
+
+<!-- Shown while the tracker runs as the website demo (issues in this browser, no password). -->
+<div id="demo-strip" class="demo-strip hidden">
+    <span class="demo-badge">Demo</span>
+    <span>Example issues live only in your browser. The dashboard is open, no password needed.</span>
+    <a href="about.html"><i data-ic="info"></i> How it works</a>
+    <a data-github href="https://github.com/RandoTechNerd/rtn-issue-tracker" target="_blank" rel="noopener"><i data-ic="github"></i> Get it on GitHub</a>
 </div>
 
 <!-- ==================================================== LOGGER VIEW -->
@@ -367,6 +376,11 @@
             <div id="column-error" class="lock-error hidden"></div>
             <hr class="settings-rule">
         </div>
+
+        <p id="access-demo-note" class="help-text hidden" style="margin-bottom:16px;">
+            Demo mode: the dashboard is open without a password while issues are kept in this browser.
+            Pick a shared folder above and the dashboard password lock turns on (starter password <code>changeme</code>).
+        </p>
 
         <div id="access-section" class="hidden">
             <label class="settings-label">Dashboard passwords</label>
